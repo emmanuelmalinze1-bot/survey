@@ -1,19 +1,34 @@
 import {
   ADMIN_EMAIL,
+  MOCK_ADMIN_PASSWORD,
   getAuth,
   isFirebaseConfigured,
   loadAuth,
 } from './firebase-config.js'
 import { isMockAdminSession, setMockAdminSession } from './config-service.js'
 
-const EMAIL_STORAGE_KEY = 'hpj_admin_signin_email'
-
 const loginForm = document.getElementById('loginForm')
 const emailInput = document.getElementById('email')
+const passwordInput = document.getElementById('password')
+const passwordToggle = document.getElementById('passwordToggle')
 const loginBtn = document.getElementById('loginBtn')
 const loginBtnText = document.getElementById('loginBtnText')
 const loginMessage = document.getElementById('loginMessage')
 const mockHint = document.getElementById('mockHint')
+
+const EYE_ICON = `
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>`
+
+const EYE_OFF_ICON = `
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+    <line x1="2" x2="22" y1="2" y2="22" />
+  </svg>`
 
 if (mockHint) {
   mockHint.hidden = isFirebaseConfigured
@@ -41,11 +56,10 @@ function mapAuthError(error) {
   switch (error?.code) {
     case 'auth/invalid-email':
       return 'Please enter a valid email address.'
-    case 'auth/missing-email':
-      return 'Please enter your admin email.'
-    case 'auth/expired-action-code':
-    case 'auth/invalid-action-code':
-      return 'This sign-in link is invalid or has expired. Request a new one.'
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Invalid email or password.'
     case 'auth/too-many-requests':
       return 'Too many attempts. Please try again later.'
     case 'auth/network-request-failed':
@@ -55,9 +69,21 @@ function mapAuthError(error) {
   }
 }
 
-emailInput.addEventListener('input', () => {
-  emailInput.removeAttribute('aria-invalid')
-  if (!loginMessage.hidden) hideMessage()
+passwordToggle.addEventListener('click', () => {
+  const isHidden = passwordInput.type === 'password'
+  passwordInput.type = isHidden ? 'text' : 'password'
+  passwordToggle.setAttribute(
+    'aria-label',
+    isHidden ? 'Hide password' : 'Show password'
+  )
+  passwordToggle.setAttribute('aria-pressed', String(isHidden))
+  passwordToggle.innerHTML = isHidden ? EYE_OFF_ICON : EYE_ICON
+})
+;[emailInput, passwordInput].forEach((input) => {
+  input.addEventListener('input', () => {
+    input.removeAttribute('aria-invalid')
+    if (!loginMessage.hidden) hideMessage()
+  })
 })
 
 loginForm.addEventListener('submit', async (event) => {
@@ -65,10 +91,12 @@ loginForm.addEventListener('submit', async (event) => {
   hideMessage()
 
   const email = emailInput.value.trim()
+  const password = passwordInput.value
 
-  if (!email) {
-    emailInput.setAttribute('aria-invalid', 'true')
-    showMessage('Please enter your admin email.')
+  if (!email || !password) {
+    if (!email) emailInput.setAttribute('aria-invalid', 'true')
+    if (!password) passwordInput.setAttribute('aria-invalid', 'true')
+    showMessage('Please enter both your email and password.')
     return
   }
 
@@ -81,44 +109,31 @@ loginForm.addEventListener('submit', async (event) => {
 
   try {
     if (!isFirebaseConfigured) {
+      if (password !== MOCK_ADMIN_PASSWORD) {
+        throw new Error(
+          `Invalid password. In mock mode use the demo password ${MOCK_ADMIN_PASSWORD}.`
+        )
+      }
       setMockAdminSession()
       window.location.href = './dashboard.html'
       return
     }
 
     const [auth, authApi] = await Promise.all([getAuth(), loadAuth()])
-
-    if (authApi.isSignInWithEmailLink(auth, window.location.href)) {
-      const credential = await authApi.signInWithEmailLink(
-        auth,
-        email,
-        window.location.href
-      )
-
-      if (
-        (credential.user?.email || '').toLowerCase() !==
-        ADMIN_EMAIL.toLowerCase()
-      ) {
-        await authApi.signOut(auth)
-        throw new Error('Unauthorized access')
-      }
-
-      window.localStorage.removeItem(EMAIL_STORAGE_KEY)
-      window.location.href = './dashboard.html'
-      return
-    }
-
-    const actionCodeSettings = {
-      url: `${window.location.origin}/admin-login`,
-      handleCodeInApp: true,
-    }
-
-    await authApi.sendSignInLinkToEmail(auth, email, actionCodeSettings)
-    window.localStorage.setItem(EMAIL_STORAGE_KEY, email)
-    showMessage(
-      'Check your email for a secure sign-in link, then open it to access the dashboard.',
-      'success'
+    const credential = await authApi.signInWithEmailAndPassword(
+      auth,
+      email,
+      password
     )
+
+    if (
+      (credential.user?.email || '').toLowerCase() !== ADMIN_EMAIL.toLowerCase()
+    ) {
+      await authApi.signOut(auth)
+      throw new Error('Unauthorized access')
+    }
+
+    window.location.href = './dashboard.html'
   } catch (error) {
     const message = mapAuthError(error)
     if (message === 'Unauthorized access') {
@@ -131,7 +146,7 @@ loginForm.addEventListener('submit', async (event) => {
   }
 })
 
-async function initLoginPage() {
+async function redirectIfAlreadySignedIn() {
   if (!isFirebaseConfigured) {
     if (isMockAdminSession()) {
       window.location.replace('./dashboard.html')
@@ -141,14 +156,6 @@ async function initLoginPage() {
 
   try {
     const [auth, authApi] = await Promise.all([getAuth(), loadAuth()])
-
-    if (authApi.isSignInWithEmailLink(auth, window.location.href)) {
-      const savedEmail = window.localStorage.getItem(EMAIL_STORAGE_KEY)
-      if (savedEmail) emailInput.value = savedEmail
-      showMessage('Click Login to complete your sign-in.', 'success')
-      return
-    }
-
     authApi.onAuthStateChanged(auth, (user) => {
       if (
         user &&
@@ -162,4 +169,4 @@ async function initLoginPage() {
   }
 }
 
-initLoginPage()
+redirectIfAlreadySignedIn()

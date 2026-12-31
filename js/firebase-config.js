@@ -2,6 +2,7 @@ const FIREBASE_VERSION = '10.12.5'
 const CDN_BASE = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`
 
 export const ADMIN_EMAIL = 'emmanuelmalinze98@gmail.com'
+export const MOCK_ADMIN_PASSWORD = '20262027'
 
 export const firebaseConfig = {
   apiKey: 'AIzaSyBSLBEjgw0SyCwBCCv1iFAROXQ6mPgxAYU',
@@ -22,7 +23,7 @@ export const isFirebaseConfigured = [
 
 if (!isFirebaseConfigured) {
   console.info(
-    '[High Posting Jobs] Mock mode active: Firebase keys are missing from js/firebase-config.js. Settings use localStorage and admin login only requires the authorized email.'
+    '[High Posting Jobs] Mock mode active: Firebase keys are missing from js/firebase-config.js. Settings use localStorage and admin login uses the demo password.'
   )
 }
 

@@ -35,7 +35,7 @@ In mock mode:
 - The landing page loads default settings from `js/config-service.js`.
 - The `REGISTER NOW!` button stays disabled until the confirmation checkbox is checked.
 - Clicking the `2026` in `© 2026 High Posting Jobs` opens the admin login page.
-- Sign in with only `emmanuelmalinze98@gmail.com` (no password required in mock mode).
+- Sign in with `emmanuelmalinze98@gmail.com` and demo password `20262027` in mock mode.
 - Dashboard edits are saved to `localStorage` and persist across refreshes.
 
 If you use the Netlify CLI (`npm i -g netlify-cli`, then `netlify dev`), the clean URLs `/admin-login` and `/dashboard` also work locally.
@@ -46,16 +46,16 @@ If you use the Netlify CLI (`npm i -g netlify-cli`, then `netlify dev`), the cle
 2. Add a **Web app** to the project (`Project settings` → `General` → `Your apps` → `</>`).
 3. Copy the generated config values.
 
-## 3. Enable passwordless Email Link authentication
-
-Login only asks for the admin email — no password field.
+## 3. Enable Email/Password authentication
 
 1. In Firebase Console, open `Build` → `Authentication`.
 2. Click `Get started`.
-3. Open the `Sign-in method` tab, enable **Email link (passwordless sign-in)**, and save.
-4. Under `Templates`, make sure the email template is set up so Firebase can send the sign-in link.
+3. Open the `Sign-in method` tab, enable **Email/Password**, and save.
+4. Open `Authentication` → `Users` → **Add user** and create:
+   - Email: `emmanuelmalinze98@gmail.com`
+   - Password: choose your admin password
 5. In `Authentication` → `Settings` → `Authorized domains`, add your Netlify domain (and keep `localhost` for local testing).
-6. You do not need to create a password user; the first successful email-link sign-in creates the account for `emmanuelmalinze98@gmail.com`. The app rejects and signs out any other email.
+6. Keep this user as the only authorized admin. Any other email is rejected and signed out.
 
 ## 4. Create Firestore and publish rules
 
@@ -100,8 +100,8 @@ Once `apiKey`, `authDomain`, `projectId`, and `appId` are non-empty, `isFirebase
 1. Open `/` and confirm the checkbox enables/disables `REGISTER NOW!`.
 2. Check the box and click `REGISTER NOW!` — it should open the saved WhatsApp link in a new tab.
 3. Click `2026` in the footer to reach `/admin-login`.
-4. Try an unauthorized email — it should show `Unauthorized access` and refuse entry. No password field is needed.
-5. Sign in with only `emmanuelmalinze98@gmail.com`. In mock mode you go straight in; with Firebase configured, Firebase emails you a secure sign-in link to open.
+4. Try an unauthorized email — it should show `Unauthorized access` and refuse entry.
+5. Sign in with `emmanuelmalinze98@gmail.com` and your admin password.
 6. On the dashboard, update the WhatsApp link (must start with `https://chat.whatsapp.com/` or `https://wa.me/`) and both Pixel IDs.
 7. Refresh the landing page — the new WhatsApp link and pixels should be used.
 8. Click `Logout` — you should return to `/admin-login` and be unable to open `/dashboard` directly.
