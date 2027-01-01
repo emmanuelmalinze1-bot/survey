@@ -36,6 +36,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   font-family: var(--font);
   color: var(--text);
   background: radial-gradient(
@@ -46,6 +47,7 @@ body {
   );
   -webkit-font-smoothing: antialiased;
   line-height: 1.5;
+  overflow-x: hidden;
 }
 
 svg {
@@ -90,6 +92,7 @@ button {
 
 .page-shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -105,8 +108,13 @@ button {
 }
 
 .landing-card {
-  max-width: 560px;
-  padding: 40px 36px 30px;
+  max-width: 640px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px clamp(20px, 5vw, 40px) 24px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
 }
 
 .login-card {
@@ -165,8 +173,8 @@ button {
 }
 
 .requirements-panel {
-  margin-top: 24px;
-  padding: 4px 20px;
+  margin-top: 22px;
+  padding: 2px 16px;
   background: var(--blue-soft);
   border: 1px solid var(--panel-border);
   border-radius: var(--radius-panel);
@@ -175,8 +183,13 @@ button {
 .req-row {
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 16px 0;
+  gap: 14px;
+  padding: 14px 0;
+  min-width: 0;
+}
+
+.req-row > div:last-child {
+  min-width: 0;
 }
 
 .req-row + .req-row {
@@ -218,11 +231,11 @@ button {
 }
 
 .confirm-box {
-  margin-top: 22px;
+  margin-top: 20px;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 14px 16px;
+  gap: 10px;
+  padding: 13px 14px;
   border-radius: 16px;
   border: 1.5px solid var(--blue-border);
   background: var(--blue-soft);
@@ -264,8 +277,8 @@ button {
 
 .cta-btn {
   width: 100%;
-  margin-top: 16px;
-  padding: 17px 24px;
+  margin-top: 14px;
+  padding: 16px 20px;
   border: none;
   border-radius: 999px;
   display: flex;
@@ -308,7 +321,8 @@ button {
 }
 
 .landing-footer {
-  margin-top: 22px;
+  margin-top: auto;
+  padding-top: 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -940,5 +954,99 @@ button {
 
   .config-card {
     padding: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-landing .page-shell {
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  .page-landing .landing-card {
+    max-width: none;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: calc(22px + env(safe-area-inset-top)) 16px
+      calc(18px + env(safe-area-inset-bottom));
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .landing-card h1 {
+    margin-top: 14px;
+    font-size: clamp(1.72rem, 7.8vw, 2.2rem);
+    line-height: 1.14;
+  }
+
+  .subhead {
+    margin-top: 12px;
+    font-size: 0.97rem;
+  }
+
+  .requirements-panel {
+    margin-top: 18px;
+    padding: 0 13px;
+    border-radius: 16px;
+  }
+
+  .req-row {
+    gap: 11px;
+    padding: 13px 0;
+  }
+
+  .req-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .req-title {
+    font-size: 0.97rem;
+  }
+
+  .req-sub {
+    font-size: 0.82rem;
+  }
+
+  .confirm-box {
+    margin-top: 18px;
+    padding: 12px 13px;
+    gap: 9px;
+    border-radius: 14px;
+  }
+
+  .confirm-box label {
+    gap: 8px;
+    font-size: 0.92rem;
+  }
+
+  .confirm-checkbox {
+    width: 20px;
+    height: 20px;
+  }
+
+  .cta-btn {
+    margin-top: 13px;
+    padding: 15px 18px;
+    font-size: 0.95rem;
+  }
+
+  .page-landing .landing-footer {
+    padding-top: 18px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .page-landing .footer-pill {
+    padding: 6px 9px;
+    font-size: 0.7rem;
+    white-space: nowrap;
   }
 }
